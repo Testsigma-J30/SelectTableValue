@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selectable Table Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 900px;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #cccccc;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f5f5f5;
+        }
+
+        td.selectable-cell {
+            cursor: pointer;
+        }
+
+        td.selected {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 12px;
+            border: 1px solid #dddddd;
+            background-color: #f8f8f8;
+        }
+
+        .instructions {
+            background-color: #fff8dc;
+            padding: 10px;
+            border: 1px solid #e0d9b8;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Selectable Table Cell Demo</h2>
+
+<div class="instructions">
+    <strong>Requirement:</strong><br>
+    Select value ${test-data1} in the cell of table #{ui-identifier}
+    where the row number is ${test-data2} and column number is ${test-data3}
+</div>
+
+<!-- ui-identifier = employeeTable -->
+<table id="employeeTable">
+    <thead>
+        <tr>
+            <th>Column 1<br>ID</th>
+            <th>Column 2<br>Name</th>
+            <th>Column 3<br>Department</th>
+            <th>Column 4<br>Location</th>
+            <th>Column 5<br>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td class="selectable-cell">101</td>
+            <td class="selectable-cell">John</td>
+            <td class="selectable-cell">QA</td>
+            <td class="selectable-cell">Bangalore</td>
+            <td class="selectable-cell">Active</td>
+        </tr>
+
+        <tr>
+            <td class="selectable-cell">102</td>
+            <td class="selectable-cell">Mary</td>
+            <td class="selectable-cell">Development</td>
+            <td class="selectable-cell">Tokyo</td>
+            <td class="selectable-cell">Inactive</td>
+        </tr>
+
+        <tr>
+            <td class="selectable-cell">103</td>
+            <td class="selectable-cell">David</td>
+            <td class="selectable-cell">Support</td>
+            <td class="selectable-cell">London</td>
+            <td class="selectable-cell">Active</td>
+        </tr>
+
+        <tr>
+            <td class="selectable-cell">104</td>
+            <td class="selectable-cell">Sarah</td>
+            <td class="selectable-cell">DevOps</td>
+            <td class="selectable-cell">New York</td>
+            <td class="selectable-cell">Pending</td>
+        </tr>
+    </tbody>
+</table>
+
+<div id="result">
+    Click any cell to select it.
+</div>
+
+<script>
+
+    // Manual selection support
+    document.querySelectorAll(".selectable-cell")
+        .forEach(cell => {
+
+            cell.addEventListener("click", function () {
+
+                document
+                    .querySelectorAll("td.selected")
+                    .forEach(td =>
+                        td.classList.remove("selected")
+                    );
+
+                this.classList.add("selected");
+
+                const rowNumber =
+                    this.parentElement.rowIndex;
+
+                const columnNumber =
+                    this.cellIndex + 1;
+
+                document.getElementById("result")
+                    .innerHTML =
+                    `
+                    Selected Value: <b>${this.textContent}</b><br>
+                    Row Number: <b>${rowNumber}</b><br>
+                    Column Number: <b>${columnNumber}</b>
+                    `;
+            });
+        });
+
+    /*
+      Automation Helper
+
+      Example:
+      selectTableCell(
+          "employeeTable",
+          "Development",
+          2,
+          3
+      );
+    */
+
+    function selectTableCell(
+        tableId,
+        expectedValue,
+        rowNumber,
+        columnNumber
+    ) {
+
+        const table =
+            document.getElementById(tableId);
+
+        const rows =
+            table.querySelectorAll("tbody tr");
+
+        document
+            .querySelectorAll("td.selected")
+            .forEach(td =>
+                td.classList.remove("selected")
+            );
+
+        if (
+            rowNumber < 1 ||
+            rowNumber > rows.length
+        ) {
+            return false;
+        }
+
+        const row =
+            rows[rowNumber - 1];
+
+        const cell =
+            row.cells[columnNumber - 1];
+
+        if (!cell) {
+            return false;
+        }
+
+        const actualValue =
+            cell.textContent.trim();
+
+        if (actualValue === expectedValue) {
+
+            cell.classList.add("selected");
+
+            document.getElementById("result")
+                .innerHTML =
+                `
+                Selected Value: <b>${actualValue}</b><br>
+                Row Number: <b>${rowNumber}</b><br>
+                Column Number: <b>${columnNumber}</b>
+                `;
+
+            return true;
+        }
+
+        document.getElementById("result")
+            .innerHTML =
+            `
+            Value mismatch.<br>
+            Expected: <b>${expectedValue}</b><br>
+            Actual: <b>${actualValue}</b>
+            `;
+
+        return false;
+    }
+
+</script>
+
+</body>
+</html>
